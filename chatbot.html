@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plutus | Quantum Chatbot</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- RemixIcon -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        bgMain: '#020205',
+                        cyan: '#00e5ff',
+                        violet: '#8b5cf6',
+                        emerald: '#10b981',
+                        rose: '#f43f5e',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="text-slate-300 h-screen flex selection:bg-cyan-500/30">
+
+    <!-- Background Elements -->
+    <div class="tactonic-grid"></div>
+    <div id="cursor-glow"></div>
+    <div class="scanline"></div>
+
+    <!-- Ticker Tape -->
+    <div class="fixed top-0 left-0 right-0 h-8 bg-black/40 backdrop-blur-md border-b border-white/5 z-[60] overflow-hidden flex items-center">
+        <div id="marketTicker" class="ticker-tape whitespace-nowrap flex items-center gap-12 px-6">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <!-- Sidebar Layout -->
+    <aside
+        class="w-[320px] h-full flex flex-col border-r border-white/5 bg-[#020205]/60 backdrop-blur-2xl z-20 relative shadow-[10px_0_40px_rgba(0,0,0,0.6)]">
+        <!-- Brand -->
+        <div
+            class="p-6 border-b border-white/5 relative overflow-hidden group hover:bg-white/[0.02] transition-colors cursor-pointer">
+            <div
+                class="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-cyan-500/50 to-transparent transform -translate-x-full group-hover:translate-x-full transition-transform duration-1000">
+            </div>
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-black tracking-tighter flex items-center gap-2">
+                        <i class="ri-robot-2-fill text-emerald-400 drop-shadow-[0_0_10px_rgba(16,185,129,0.5)]"></i>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-500 to-teal-400">Nix</span>
+                    </h1>
+                    <p class="text-[10px] uppercase tracking-[0.2em] text-emerald-500/50 mt-1 font-mono">Conversational AI</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clock & Status -->
+        <div class="px-6 py-4 flex justify-between items-center border-b border-white/5 bg-white/[0.01]">
+            <div class="flex items-center gap-2 text-slate-400 group">
+                <i class="ri-time-line group-hover:text-cyan-400 transition-colors"></i>
+                <span id="liveClock" class="font-mono text-[11px] font-bold text-slate-300">--:--:--</span>
+            </div>
+            <span id="marketStatus"
+                class="flex items-center gap-2 px-2 py-0.5 rounded border border-[#00ff88]/30 text-[#00ff88] bg-[#00ff88]/10 shadow-[0_0_20px_rgba(0,255,136,0.15)] text-[9px] font-bold tracking-widest uppercase">
+                <span class="w-2 h-2 rounded-full bg-[#00ff88] animate-pulse shadow-[0_0_15px_#00ff88]"></span> OPEN
+            </span>
+        </div>
+        <div class="px-6 py-4 border-b border-white/5 bg-black/20">
+            <div class="mb-3 px-1">
+                <h3 class="text-[9px] font-bold tracking-[0.2em] text-cyan-500/50 uppercase font-mono">Quick Access</h3>
+            </div>
+            <div class="flex flex-col gap-2">
+                <a href="index.html" title="Home" class="flex items-center gap-4 px-4 py-3 rounded-xl bg-white/[0.03] border border-white/5 hover:border-cyan-500/50 hover:bg-cyan-500/10 active:bg-cyan-500/20 transition-all group relative overflow-hidden active:scale-95">
+                    <div class="w-1.5 h-6 bg-cyan-500 rounded-full absolute -left-1 opacity-0 group-hover:opacity-100 transition-all"></div>
+                    <i class="ri-home-4-fill text-lg text-slate-400 group-hover:text-cyan-400 group-hover:drop-shadow-[0_0_8px_#00e5ff]"></i>
+                    <span class="text-[10px] font-bold text-slate-400 group-hover:text-white uppercase tracking-widest transition-colors">Home</span>
+                </a>
+                <a href="analytics.html" title="Analytics" class="flex items-center gap-4 px-4 py-3 rounded-xl bg-white/[0.03] border border-white/5 hover:border-purple-500/50 hover:bg-purple-500/10 active:bg-purple-500/20 transition-all group relative overflow-hidden active:scale-95">
+                    <div class="w-1.5 h-6 bg-purple-500 rounded-full absolute -left-1 opacity-0 group-hover:opacity-100 transition-all"></div>
+                    <i class="ri-bar-chart-2-fill text-lg text-slate-400 group-hover:text-purple-400 group-hover:drop-shadow-[0_0_8px_#8b5cf6]"></i>
+                    <span class="text-[10px] font-bold text-slate-400 group-hover:text-white uppercase tracking-widest transition-colors">Data</span>
+                </a>
+                <a href="chatbot.html" title="AI Chat" class="flex items-center gap-4 px-4 py-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 transition-all group relative overflow-hidden active:scale-95">
+                    <div class="w-1.5 h-6 bg-emerald-500 rounded-full absolute -left-1 opacity-100 transition-all"></div>
+                    <i class="ri-robot-2-fill text-lg text-emerald-400 drop-shadow-[0_0_8px_#10b981]"></i>
+                    <span class="text-[10px] font-bold text-white uppercase tracking-widest transition-colors">AI Chat</span>
+                </a>
+                <a href="#" class="flex items-center gap-4 px-4 py-3 rounded-xl bg-white/[0.03] border border-white/5 hover:border-orange-500/50 hover:bg-orange-500/10 active:bg-orange-500/20 transition-all group relative overflow-hidden active:scale-95">
+                    <div class="w-1.5 h-6 bg-orange-500 rounded-full absolute -left-1 opacity-0 group-hover:opacity-100 transition-all"></div>
+                    <i class="ri-rocket-2-fill text-lg text-slate-400 group-hover:text-orange-400 group-hover:drop-shadow-[0_0_8px_#f97316]"></i>
+                    <span class="text-[10px] font-bold text-slate-400 group-hover:text-white uppercase tracking-widest transition-colors">IPO</span>
+                </a>
+                <a href="#" class="flex items-center gap-4 px-4 py-3 rounded-xl bg-white/[0.03] border border-white/5 hover:border-blue-500/50 hover:bg-blue-500/10 active:bg-blue-500/20 transition-all group relative overflow-hidden active:scale-95">
+                    <div class="w-1.5 h-6 bg-blue-500 rounded-full absolute -left-1 opacity-0 group-hover:opacity-100 transition-all"></div>
+                    <i class="ri-exchange-dollar-fill text-lg text-slate-400 group-hover:text-blue-400 group-hover:drop-shadow-[0_0_8px_#3b82f6]"></i>
+                    <span class="text-[10px] font-bold text-slate-400 group-hover:text-white uppercase tracking-widest transition-colors">FX</span>
+                </a>
+                <a href="#" class="flex items-center gap-4 px-4 py-3 rounded-xl bg-white/[0.03] border border-white/5 hover:border-emerald-500/50 hover:bg-emerald-500/10 active:bg-emerald-500/20 transition-all group relative overflow-hidden active:scale-95">
+                    <div class="w-1.5 h-6 bg-emerald-500 rounded-full absolute -left-1 opacity-0 group-hover:opacity-100 transition-all"></div>
+                    <i class="ri-calculator-fill text-lg text-slate-400 group-hover:text-emerald-400 group-hover:drop-shadow-[0_0_8px_#10b981]"></i>
+                    <span class="text-[10px] font-bold text-slate-400 group-hover:text-white uppercase tracking-widest transition-colors">Calc</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="p-6 flex-1 flex flex-col justify-end">
+            <button class="w-full bg-white/5 hover:bg-white/10 border border-white/10 rounded-lg py-3 text-xs font-bold text-slate-300 hover:text-white transition-all flex items-center justify-center gap-2">
+                <i class="ri-add-line text-emerald-400"></i> NEW UPLINK
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content: Chat Interface -->
+    <main class="flex-1 flex flex-col h-full bg-transparent z-10 relative">
+        <header class="p-8 pb-4 flex justify-between items-end border-b border-white/5 glass-panel rounded-none shadow-xl shrink-0">
+            <div class="flex items-end gap-6">
+                <div>
+                    <h2 class="text-4xl font-black tracking-tighter text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.15)] mb-1">
+                        Nix <span class="text-emerald-400">Uplink</span></h2>
+                    <div class="inline-flex items-center gap-2 px-2 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20">
+                        <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse shadow-[0_0_8px_#10b981]"></span>
+                        <span class="text-[9px] text-emerald-400 font-mono tracking-widest uppercase">AI Agent Active</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Chat History Area -->
+        <div id="chatHistory" class="flex-1 overflow-y-auto p-10 flex flex-col gap-8 custom-scrollbar scroll-smooth">
+            
+            <!-- Nix MSG -->
+            <div class="flex items-start gap-4 max-w-3xl animate-enter">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 p-[1px] shrink-0 shadow-[0_0_15px_rgba(16,185,129,0.3)]">
+                    <div class="w-full h-full bg-[#05050a] rounded-xl flex items-center justify-center">
+                        <i class="ri-robot-2-fill text-lg text-emerald-400"></i>
+                    </div>
+                </div>
+                <div class="glass-panel bg-[#05050a]/80 p-6 rounded-2xl rounded-tl-sm border-emerald-500/20 shadow-2xl">
+                    <h3 class="text-sm font-black text-white mb-2 tracking-tight uppercase tracking-[0.1em]">Uplink Established</h3>
+                    <p class="text-sm text-slate-300 leading-relaxed font-inter">
+                        Hello. I am <span class="text-emerald-400 font-bold">Nix</span>, your predictive intelligence agent. I'm connected to global dark pools, macro catalysts, and order flow metrics. How can I assist you with your portfolio today?
+                    </p>
+                    <div class="mt-4 pt-4 border-t border-white/5 flex gap-2 overflow-x-auto no-scrollbar pb-1">
+                        <button onclick="quickAction('Show Nifty 50 Outlook')" class="shrink-0 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 px-3 py-1.5 rounded-lg text-[9px] font-bold text-emerald-400 uppercase tracking-widest transition-all active:scale-95">Nifty 50 Outlook</button>
+                        <button onclick="quickAction('BTC Trend Analysis')" class="shrink-0 bg-orange-500/10 hover:bg-orange-500/20 border border-orange-500/30 px-3 py-1.5 rounded-lg text-[9px] font-bold text-orange-400 uppercase tracking-widest transition-all active:scale-95">BTC Trend</button>
+                        <button onclick="quickAction('Portfolio Risk Audit')" class="shrink-0 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 px-3 py-1.5 rounded-lg text-[9px] font-bold text-blue-400 uppercase tracking-widest transition-all active:scale-95">Risk Audit</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tactical Command Bar -->
+        <div class="px-8 py-3 bg-black/40 border-t border-white/5 flex items-center justify-between shrink-0">
+            <div class="flex gap-4">
+                <div class="flex items-center gap-2 group cursor-help relative">
+                    <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_8px_#10b981]"></div>
+                    <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest group-hover:text-emerald-400 transition-colors">Neural Sync: 100%</span>
+                </div>
+                <div class="flex items-center gap-2 group cursor-help relative">
+                    <div class="w-2 h-2 rounded-full bg-blue-500 animate-pulse shadow-[0_0_8px_#3b82f6]"></div>
+                    <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest group-hover:text-blue-400 transition-colors">Order Flow: Live</span>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="quickAction('SCAN_MARKET')" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 hover:border-cyan-500/50 hover:bg-cyan-500/10 text-[8px] font-black text-slate-500 hover:text-cyan-400 transition-all uppercase tracking-widest active:scale-95">
+                    <i class="ri-radar-line text-[10px]"></i> Global Scan
+                </button>
+                <button onclick="quickAction('WHALE_WATCH')" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 hover:border-violet-500/50 hover:bg-violet-500/10 text-[8px] font-black text-slate-500 hover:text-violet-400 transition-all uppercase tracking-widest active:scale-95">
+                    <i class="ri-water-flash-line text-[10px]"></i> Whales
+                </button>
+            </div>
+        </div>
+
+        <!-- Chat Input Area -->
+        <div class="p-6 pt-0 shrink-0 pb-10">
+            <div class="max-w-4xl mx-auto relative group">
+                <div class="absolute -inset-1 bg-gradient-to-r from-emerald-500/20 to-teal-500/20 rounded-2xl blur opacity-30 group-focus-within:opacity-70 transition duration-500"></div>
+                <div class="relative glass-panel bg-[#05050a]/90 flex items-end p-2 border border-white/10 rounded-2xl shadow-2xl">
+                    <button class="p-3 text-slate-500 hover:text-emerald-400 transition-colors">
+                        <i class="ri-attachment-2"></i>
+                    </button>
+                    <textarea id="chatInput" rows="1" class="w-full bg-transparent text-sm text-white placeholder-slate-600 outline-none resize-none p-3 font-inter custom-scrollbar" placeholder="Ask Nix about market trends, specific assets, or portfolio risk..."></textarea>
+                    
+                    <button id="sendChatBtn" class="p-3 w-12 h-12 flex items-center justify-center bg-emerald-500 hover:bg-emerald-400 rounded-xl text-[#020205] transition-all shadow-[0_0_15px_rgba(16,185,129,0.4)] m-1">
+                        <i class="ri-send-plane-fill text-xl"></i>
+                    </button>
+                </div>
+                <div class="text-center mt-3">
+                    <span class="text-[9px] font-mono text-slate-500 uppercase tracking-widest">Nix AI can make mistakes. Verify critical trades.</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="app.js"></script>
+    <script src="chatbot.js"></script>
+</body>
+</html>

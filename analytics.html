@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plutus | Analytics Engine</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- RemixIcon -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        rel="stylesheet">
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        bgMain: '#020205',
+                        cyan: '#00e5ff',
+                        violet: '#8b5cf6',
+                        emerald: '#10b981',
+                        rose: '#f43f5e',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="text-slate-300 h-screen flex selection:bg-cyan-500/30">
+
+    <!-- Background Elements -->
+    <div class="tactonic-grid"></div>
+    <div id="cursor-glow"></div>
+    <div class="scanline"></div>
+
+    <!-- Ticker Tape -->
+    <div class="fixed top-0 left-0 right-0 h-8 bg-black/40 backdrop-blur-md border-b border-white/5 z-[60] overflow-hidden flex items-center">
+        <div id="marketTicker" class="ticker-tape whitespace-nowrap flex items-center gap-12 px-6">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+
+    <!-- Sidebar Layout -->
+    <aside
+        class="w-[320px] h-full flex flex-col border-r border-white/5 bg-[#020205]/60 backdrop-blur-2xl z-20 relative shadow-[10px_0_40px_rgba(0,0,0,0.6)]">
+        <!-- Brand -->
+        <div
+            class="p-6 border-b border-white/5 relative overflow-hidden group hover:bg-white/[0.02] transition-colors cursor-pointer">
+            <div
+                class="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-cyan-500/50 to-transparent transform -translate-x-full group-hover:translate-x-full transition-transform duration-1000">
+            </div>
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-black tracking-tighter flex items-center gap-2">
+                        <i class="ri-bar-chart-2-fill text-purple-400 drop-shadow-[0_0_10px_rgba(139,92,246,0.5)]"></i>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-violet-500 to-purple-400">Data Hub</span>
+                    </h1>
+                    <p class="text-[10px] uppercase tracking-[0.2em] text-purple-500/50 mt-1 font-mono">Performance Analytics</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Clock & Status -->
+        <div class="px-6 py-4 flex justify-between items-center border-b border-white/5 bg-white/[0.01]">
+            <div class="flex items-center gap-2 text-slate-400 group">
+                <i class="ri-time-line group-hover:text-cyan-400 transition-colors"></i>
+                <span id="liveClock" class="font-mono text-[11px] font-bold text-slate-300">--:--:--</span>
+            </div>
+            <span id="marketStatus"
+                class="flex items-center gap-2 px-2 py-0.5 rounded border border-[#00ff88]/30 text-[#00ff88] bg-[#00ff88]/10 shadow-[0_0_20px_rgba(0,255,136,0.15)] text-[9px] font-bold tracking-widest uppercase">
+                <span class="w-2 h-2 rounded-full bg-[#00ff88] animate-pulse shadow-[0_0_15px_#00ff88]"></span> OPEN
+            </span>
+        </div>
+        <div class="px-6 py-4 border-b border-white/5 bg-black/20">
+            <div class="mb-3 px-1">
+                <h3 class="text-[9px] font-bold tracking-[0.2em] text-cyan-500/50 uppercase font-mono">Quick Access</h3>
+            </div>
+            <div class="flex flex-col gap-2">
+                <a href="index.html" title="Home" class="flex items-center gap-4 px-4 py-3 rounded-xl bg-white/[0.03] border border-white/5 hover:border-cyan-500/50 hover:bg-cyan-500/10 active:bg-cyan-500/20 transition-all group relative overflow-hidden active:scale-95">
+                    <div class="w-1.5 h-6 bg-cyan-500 rounded-full absolute -left-1 opacity-0 group-hover:opacity-100 transition-all"></div>
+                    <i class="ri-home-4-fill text-lg text-slate-400 group-hover:text-cyan-400 group-hover:drop-shadow-[0_0_8px_#00e5ff]"></i>
+                    <span class="text-[10px] font-bold text-slate-400 group-hover:text-white uppercase tracking-widest transition-colors">Home</span>
+                </a>
+                <a href="analytics.html" title="Analytics" class="flex items-center gap-4 px-4 py-3 rounded-xl bg-purple-500/10 border border-purple-500/30 transition-all group relative overflow-hidden active:scale-95">
+                    <div class="w-1.5 h-6 bg-purple-500 rounded-full absolute -left-1 opacity-100 transition-all"></div>
+                    <i class="ri-bar-chart-2-fill text-lg text-purple-400 drop-shadow-[0_0_8px_#8b5cf6]"></i>
+                    <span class="text-[10px] font-bold text-white uppercase tracking-widest transition-colors">Data</span>
+                </a>
+                <a href="chatbot.html" title="AI Chat" class="flex items-center gap-4 px-4 py-3 rounded-xl bg-white/[0.03] border border-white/5 hover:border-emerald-500/50 hover:bg-emerald-500/10 active:bg-emerald-500/20 transition-all group relative overflow-hidden active:scale-95">
+                    <div class="w-1.5 h-6 bg-emerald-500 rounded-full absolute -left-1 opacity-0 group-hover:opacity-100 transition-all"></div>
+                    <i class="ri-robot-2-fill text-lg text-slate-400 group-hover:text-emerald-400 group-hover:drop-shadow-[0_0_8px_#10b981]"></i>
+                    <span class="text-[10px] font-bold text-slate-400 group-hover:text-white uppercase tracking-widest transition-colors">AI Chat</span>
+                </a>
+                <a href="#" class="flex items-center gap-4 px-4 py-3 rounded-xl bg-white/[0.03] border border-white/5 hover:border-orange-500/50 hover:bg-orange-500/10 active:bg-orange-500/20 transition-all group relative overflow-hidden active:scale-95">
+                    <div class="w-1.5 h-6 bg-orange-500 rounded-full absolute -left-1 opacity-0 group-hover:opacity-100 transition-all"></div>
+                    <i class="ri-rocket-2-fill text-lg text-slate-400 group-hover:text-orange-400 group-hover:drop-shadow-[0_0_8px_#f97316]"></i>
+                    <span class="text-[10px] font-bold text-slate-400 group-hover:text-white uppercase tracking-widest transition-colors">IPO</span>
+                </a>
+                <a href="#" class="flex items-center gap-4 px-4 py-3 rounded-xl bg-white/[0.03] border border-white/5 hover:border-blue-500/50 hover:bg-blue-500/10 active:bg-blue-500/20 transition-all group relative overflow-hidden active:scale-95">
+                    <div class="w-1.5 h-6 bg-blue-500 rounded-full absolute -left-1 opacity-0 group-hover:opacity-100 transition-all"></div>
+                    <i class="ri-exchange-dollar-fill text-lg text-slate-400 group-hover:text-blue-400 group-hover:drop-shadow-[0_0_8px_#3b82f6]"></i>
+                    <span class="text-[10px] font-bold text-slate-400 group-hover:text-white uppercase tracking-widest transition-colors">FX</span>
+                </a>
+                <a href="#" class="flex items-center gap-4 px-4 py-3 rounded-xl bg-white/[0.03] border border-white/5 hover:border-emerald-500/50 hover:bg-emerald-500/10 active:bg-emerald-500/20 transition-all group relative overflow-hidden active:scale-95">
+                    <div class="w-1.5 h-6 bg-emerald-500 rounded-full absolute -left-1 opacity-0 group-hover:opacity-100 transition-all"></div>
+                    <i class="ri-calculator-fill text-lg text-slate-400 group-hover:text-emerald-400 group-hover:drop-shadow-[0_0_8px_#10b981]"></i>
+                    <span class="text-[10px] font-bold text-slate-400 group-hover:text-white uppercase tracking-widest transition-colors">Calc</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="p-6">
+            <h3 class="text-[9px] font-black text-slate-500 mb-5 uppercase tracking-[0.15em] flex items-center gap-2">
+                <i class="ri-folder-chart-line text-slate-400"></i> Dashboards
+            </h3>
+            <div class="space-y-2">
+                <div id="btn-global" class="dash-btn bg-purple-500/10 border border-purple-500/30 rounded-lg p-3 text-sm text-purple-400 font-bold flex items-center gap-3 cursor-pointer">
+                    <i class="ri-funds-line"></i> Global Markets
+                </div>
+                <div id="btn-risk" class="dash-btn bg-white/5 border border-transparent hover:border-white/10 rounded-lg p-3 text-sm text-slate-400 hover:text-white font-semibold flex items-center gap-3 cursor-pointer transition-colors">
+                    <i class="ri-pie-chart-2-line"></i> Portfolio Risk
+                </div>
+                <div id="btn-liquidity" class="dash-btn bg-white/5 border border-transparent hover:border-white/10 rounded-lg p-3 text-sm text-slate-400 hover:text-white font-semibold flex items-center gap-3 cursor-pointer transition-colors">
+                    <i class="ri-flow-chart"></i> Liquidity Flow
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col h-full bg-transparent z-10 relative overflow-y-auto">
+        <header class="p-8 pb-6 flex justify-between items-end border-b border-white/5 glass-panel rounded-none shadow-2xl relative shrink-0">
+            <div class="flex items-end gap-6 relative z-10">
+                <div>
+                    <h2 id="header-title" class="text-5xl font-black tracking-tighter text-white drop-shadow-[0_0_20px_rgba(255,255,255,0.15)] mb-2">
+                        Global Volatility <span class="text-purple-400">Matrix</span></h2>
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-purple-500/10 border border-purple-500/20">
+                        <i class="ri-radar-line text-purple-400 text-[10px] animate-spin-slow"></i>
+                        <span id="header-badge" class="text-[9px] text-purple-400 font-mono tracking-widest uppercase">Live Scrape</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- View: Global Markets -->
+        <div id="view-global" class="dash-view p-8 flex-1 grid grid-cols-12 gap-8 pb-20 w-full animate-enter">
+            <!-- Large Analytics Chart -->
+            <div class="col-span-12 glass-panel p-6 rounded-2xl flex flex-col min-h-[400px] relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-[400px] h-[400px] bg-purple-500/10 rounded-full blur-[80px] -mr-40 -mt-40 pointer-events-none transition-all duration-1000"></div>
+                <h3 class="text-[11px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2 mb-4 relative z-10 border-b border-white/5 pb-4">
+                    <i class="ri-bubble-chart-line text-purple-400 text-lg"></i> Market Sentiment Heatmap
+                </h3>
+                <div id="chart-container-global" class="flex-1 flex items-center justify-center relative z-10 w-full rounded-xl bg-black/40 border border-white/5 overflow-hidden">
+                    <div id="loader-global" class="font-mono text-purple-400/50 uppercase tracking-[0.2em] text-sm flex flex-col items-center gap-4 animate-pulse">
+                        <i class="ri-dashboard-3-line text-4xl"></i>
+                        Crunching Multi-variate vectors...
+                    </div>
+                    <canvas id="marketHeatmap" class="hidden w-full h-full p-4"></canvas>
+                </div>
+            </div>
+
+            <!-- Metric Cards -->
+            <div class="col-span-4 glass-panel p-6 rounded-2xl">
+                <h4 class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.15em] mb-2">Total Volume</h4>
+                <div class="text-4xl font-black text-white tabular-nums">$4.2B</div>
+                <div class="text-emerald-400 text-xs font-mono mt-2 flex items-center gap-1"><i class="ri-arrow-up-line"></i> 12.5% vs 1h</div>
+            </div>
+            <div class="col-span-4 glass-panel p-6 rounded-2xl">
+                <h4 class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.15em] mb-2">Active Addresses</h4>
+                <div class="text-4xl font-black text-white tabular-nums">142,890</div>
+                <div class="text-emerald-400 text-xs font-mono mt-2 flex items-center gap-1"><i class="ri-arrow-up-line"></i> 4.1% vs 1h</div>
+            </div>
+            <div class="col-span-4 glass-panel p-6 rounded-2xl">
+                <h4 class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.15em] mb-2">Network Fees</h4>
+                <div class="text-4xl font-black text-white tabular-nums text-rose-400">$32.14</div>
+                <div class="text-rose-400 text-xs font-mono mt-2 flex items-center gap-1"><i class="ri-arrow-up-line"></i> Highly Congested</div>
+            </div>
+        </div>
+
+        <!-- View: Portfolio Risk -->
+        <div id="view-risk" class="dash-view hidden p-8 flex-1 grid grid-cols-12 gap-8 pb-20 w-full animate-enter">
+            <div class="col-span-8 glass-panel p-6 rounded-2xl flex flex-col min-h-[400px] relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-[400px] h-[400px] bg-emerald-500/10 rounded-full blur-[80px] -mr-40 -mt-40 pointer-events-none transition-all duration-1000"></div>
+                <h3 class="text-[11px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2 mb-4 relative z-10 border-b border-white/5 pb-4">
+                    <i class="ri-shield-keyhole-line text-emerald-400 text-lg"></i> VaR (Value at Risk) Distribution
+                </h3>
+                <div id="chart-container-risk" class="flex-1 flex items-center justify-center relative z-10 w-full rounded-xl bg-black/40 border border-white/5 overflow-hidden">
+                    <div id="loader-risk" class="font-mono text-emerald-400/50 uppercase tracking-[0.2em] text-sm flex flex-col items-center gap-4 animate-pulse">
+                        <i class="ri-pie-chart-2-line text-4xl"></i>
+                        Simulating Monte Carlo Vectors...
+                    </div>
+                    <canvas id="riskDistChart" class="hidden w-full h-full p-4"></canvas>
+                </div>
+            </div>
+
+            <div class="col-span-4 flex flex-col gap-8">
+                <div class="glass-panel p-6 rounded-2xl flex-1">
+                    <h4 class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.15em] mb-2">Beta Exposure</h4>
+                    <div class="text-4xl font-black text-white tabular-nums">1.24x</div>
+                    <div class="text-rose-400 text-xs font-mono mt-2 flex items-center gap-1"><i class="ri-arrow-up-line"></i> Aggressive Profile</div>
+                </div>
+                <div class="glass-panel p-6 rounded-2xl flex-1">
+                    <h4 class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.15em] mb-2">Sharpe Ratio</h4>
+                    <div class="text-4xl font-black text-white tabular-nums text-emerald-400">2.8</div>
+                    <div class="text-emerald-400 text-xs font-mono mt-2 flex items-center gap-1"><i class="ri-check-line"></i> Optimal Efficiency</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- View: Liquidity Flow -->
+        <div id="view-liquidity" class="dash-view hidden p-8 flex-1 grid grid-cols-12 gap-8 pb-20 w-full animate-enter">
+            <div class="col-span-4 flex flex-col gap-8">
+                <div class="glass-panel p-6 rounded-2xl flex-1 group">
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.15em]">Dark Pool Index</h4>
+                        <div class="w-8 h-8 rounded-full bg-cyan-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i class="ri-water-flash-line text-cyan-400 text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="text-4xl font-black text-white tabular-nums mt-1">$18.4B</div>
+                    <div class="text-cyan-400 text-xs font-mono mt-2 flex items-center gap-1"><i class="ri-arrow-up-line"></i> Heavy Accumulation</div>
+                </div>
+                <div class="glass-panel p-6 rounded-2xl flex-1 group">
+                    <div class="flex justify-between items-start mb-2">
+                        <h4 class="text-[10px] text-slate-500 font-bold uppercase tracking-[0.15em]">Whale Outflows</h4>
+                        <div class="w-8 h-8 rounded-full bg-rose-500/10 flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i class="ri-arrow-right-down-line text-rose-400 text-lg"></i>
+                        </div>
+                    </div>
+                    <div class="text-4xl font-black text-white tabular-nums mt-1 text-rose-400">$2.1B</div>
+                    <div class="text-rose-400 text-xs font-mono mt-2 flex items-center gap-1"><i class="ri-alert-line"></i> Exchange Drain Detected</div>
+                </div>
+            </div>
+
+            <div class="col-span-8 glass-panel p-6 rounded-2xl flex flex-col min-h-[400px] relative overflow-hidden group">
+                <div class="absolute top-0 right-0 w-[400px] h-[400px] bg-cyan-500/10 rounded-full blur-[80px] -mr-40 -mt-40 pointer-events-none transition-all duration-1000"></div>
+                <h3 class="text-[11px] font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2 mb-4 relative z-10 border-b border-white/5 pb-4">
+                    <i class="ri-flow-chart text-cyan-400 text-lg"></i> Asset Migration Mapping
+                </h3>
+                <div id="chart-container-liquidity" class="flex-1 flex items-center justify-center relative z-10 w-full rounded-xl bg-black/40 border border-white/5 overflow-hidden">
+                    <div id="loader-liquidity" class="font-mono text-cyan-400/50 uppercase tracking-[0.2em] text-sm flex flex-col items-center gap-4 animate-pulse">
+                        <i class="ri-global-line text-4xl animate-spin-slow"></i>
+                        Connecting to Node Ledgers...
+                    </div>
+                    <canvas id="liquidityFlowChart" class="hidden w-full h-full p-4"></canvas>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- JS Script Connection -->
+    <script src="app.js"></script>
+
+    <!-- Sub-Dashboard Toggling Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const btnGlobal = document.getElementById('btn-global');
+            const btnRisk = document.getElementById('btn-risk');
+            const btnLiquidity = document.getElementById('btn-liquidity');
+
+            const viewGlobal = document.getElementById('view-global');
+            const viewRisk = document.getElementById('view-risk');
+            const viewLiquidity = document.getElementById('view-liquidity');
+
+            const headerTitle = document.getElementById('header-title');
+            const headerBadge = document.getElementById('header-badge');
+
+            const btns = [btnGlobal, btnRisk, btnLiquidity];
+            const views = [viewGlobal, viewRisk, viewLiquidity];
+
+            const setActive = (activeBtn, activeView, titleHtml, badgeText, badgeColorClass) => {
+                // Reset buttons
+                btns.forEach(btn => {
+                    btn.className = 'dash-btn bg-white/5 border border-transparent hover:border-white/10 rounded-lg p-3 text-sm text-slate-400 hover:text-white font-semibold flex items-center gap-3 cursor-pointer transition-colors';
+                });
+
+                // Set active button
+                activeBtn.className = `dash-btn bg-${badgeColorClass}-500/10 border border-${badgeColorClass}-500/30 rounded-lg p-3 text-sm text-${badgeColorClass}-400 font-bold flex items-center gap-3 cursor-pointer`;
+
+                // Hide all views
+                views.forEach(view => {
+                    view.classList.add('hidden');
+                });
+
+                // Show active view
+                activeView.classList.remove('hidden');
+
+                // Update Header
+                headerTitle.innerHTML = titleHtml;
+                headerBadge.innerText = badgeText;
+                
+                // Update Badge colors
+                const badgeParent = headerBadge.parentElement;
+                badgeParent.className = `inline-flex items-center gap-2 px-2.5 py-1 rounded bg-${badgeColorClass}-500/10 border border-${badgeColorClass}-500/20`;
+                headerBadge.previousElementSibling.className = `ri-radar-line text-${badgeColorClass}-400 text-[10px] animate-spin-slow`;
+                headerBadge.className = `text-[9px] text-${badgeColorClass}-400 font-mono tracking-widest uppercase`;
+            };
+
+            btnGlobal.addEventListener('click', () => {
+                setActive(btnGlobal, viewGlobal, 'Global Volatility <span class="text-purple-400">Matrix</span>', 'Live Scrape', 'purple');
+            });
+
+            btnRisk.addEventListener('click', () => {
+                setActive(btnRisk, viewRisk, 'Portfolio <span class="text-emerald-400">Risk Assessment</span>', 'Simulation Live', 'emerald');
+            });
+
+            btnLiquidity.addEventListener('click', () => {
+                setActive(btnLiquidity, viewLiquidity, 'Institutional <span class="text-cyan-400">Liquidity Flow</span>', 'Node Trace', 'cyan');
+            });
+        });
+
+        // Chart Initialization Logic
+        function initGlobalChart() {
+            const ctx = document.getElementById('marketHeatmap').getContext('2d');
+            new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['Volatility', 'Liquidity', 'Sentiment', 'Momentum', 'Volume', 'Social'],
+                    datasets: [{
+                        label: 'Market State',
+                        data: [65, 59, 90, 81, 56, 40],
+                        fill: true,
+                        backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                        borderColor: '#8b5cf6',
+                        pointBackgroundColor: '#8b5cf6',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        r: { grid: { color: 'rgba(255,255,255,0.05)' }, angleLines: { color: 'rgba(255,255,255,0.05)' }, pointLabels: { color: '#64748b' }, ticks: { display: false } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+            document.getElementById('loader-global').classList.add('hidden');
+            document.getElementById('marketHeatmap').classList.remove('hidden');
+        }
+
+        function initRiskChart() {
+            const ctx = document.getElementById('riskDistChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['-5%', '-4%', '-3%', '-2%', '-1%', '0%', '1%', '2%', '3%', '4%', '5%'],
+                    datasets: [{
+                        label: 'Distribution',
+                        data: [2, 5, 8, 15, 25, 40, 20, 10, 5, 3, 1],
+                        backgroundColor: (c) => c.index < 5 ? 'rgba(244, 63, 94, 0.4)' : 'rgba(16, 185, 129, 0.4)',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { display: false },
+                        x: { grid: { display: false }, ticks: { color: '#64748b', font: { size: 8 } } }
+                    },
+                    plugins: { legend: { display: false } }
+                }
+            });
+            document.getElementById('loader-risk').classList.add('hidden');
+            document.getElementById('riskDistChart').classList.remove('hidden');
+        }
+
+        function initLiquidityChart() {
+            const ctx = document.getElementById('liquidityFlowChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['CEX', 'DEX', 'Dark Pools', 'Whales'],
+                    datasets: [{
+                        data: [40, 25, 20, 15],
+                        backgroundColor: ['#00e5ff', '#8b5cf6', '#10b981', '#f97316'],
+                        borderWidth: 0,
+                        cutout: '80%'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: 'right', labels: { color: '#64748b', font: { size: 10 } } } }
+                }
+            });
+            document.getElementById('loader-liquidity').classList.add('hidden');
+            document.getElementById('liquidityFlowChart').classList.remove('hidden');
+        }
+
+        // Simulate Loading
+        setTimeout(initGlobalChart, 1500);
+        setTimeout(initRiskChart, 2500);
+        setTimeout(initLiquidityChart, 3500);
+    </script>
+</body>
+</html>

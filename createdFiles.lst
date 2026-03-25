@@ -1,0 +1,7 @@
+com\example\stockdashboard\service\StockService.class
+com\example\stockdashboard\service\AlphaVantageService.class
+com\example\stockdashboard\service\FinanceService.class
+com\example\stockdashboard\StockDashboardApplication.class
+com\example\stockdashboard\controller\FinanceController.class
+com\example\stockdashboard\controller\StockController.class
+com\example\stockdashboard\service\PredictionService.class
